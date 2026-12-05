@@ -23,5 +23,15 @@ namespace DominLayer.Contracts.Specifications
         {
             IncludeExpressions.Add(includeExpression);
         }
+
+        protected void AddOrderBy(Expression<Func<TEntity, object>> orderByExpression) =>
+            OrderBy = orderByExpression;
+
+        protected void AddOrderByDescending(Expression<Func<TEntity, object>> orderByDescExpression) =>
+            OrderByDescending = orderByDescExpression;
+
+        public Expression<Func<TEntity, object>>? OrderBy { get; private set; }
+
+        public Expression<Func<TEntity, object>>? OrderByDescending { get; private set; }
     }
 }

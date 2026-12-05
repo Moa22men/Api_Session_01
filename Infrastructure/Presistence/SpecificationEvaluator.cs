@@ -18,9 +18,12 @@ namespace Presistence.Specifications
             var query = inputQuery;
 
             if (specification.Criteria is not null)
-            {
                 query = query.Where(specification.Criteria);
-            }
+
+            if (specification.OrderBy is not null)
+                query = query.OrderBy(specification.OrderBy);
+            else if (specification.OrderByDescending is not null)
+                query = query.OrderByDescending(specification.OrderByDescending);
 
             query = specification.IncludeExpressions.Aggregate(
                 query,

@@ -29,12 +29,25 @@ namespace Service.Specifications
             AddInclude(p => p.ProudctType);
         }
 
-        public ProductSpecification(int? brandId, int? typeId)
-            : base(BuildCriteria(brandId, typeId))
+        public ProductSpecification(int? brandId, int? typeId, ProductSortOptions? sort)
         {
             AddInclude(p => p.ProudctBrand);
             AddInclude(p => p.ProudctType);
+
+            switch (sort)
+            {
+                case ProductSortOptions.PriceAsc:
+                    AddOrderBy(p => p.Price);
+                    break;
+                case ProductSortOptions.PriceDesc:
+                    AddOrderByDescending(p => p.Price);
+                    break;
+                default:
+                    AddOrderBy(p => p.Name);
+                    break;
+            }
         }
+
 
         private static Expression<Func<Product, bool>>? BuildCriteria(int? brandId, int? typeId)
         {
@@ -54,4 +67,15 @@ namespace Service.Specifications
 
             return criteria;
         }
+
+        public enum ProductSortOptions
+        {
+            NameAsc,
+            PriceAsc,
+            PriceDesc
+        }
+
+
+    }
+
 }
