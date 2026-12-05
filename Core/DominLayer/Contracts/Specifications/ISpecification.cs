@@ -1,0 +1,16 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+using System.Linq.Expressions;
+
+namespace DominLayer.Contracts.Specifications
+{
+    public interface ISpecification<TEntity> where TEntity : class
+    {
+        Expression<Func<TEntity, bool>>? Criteria { get; }
+        List<Expression<Func<TEntity, object>>> IncludeExpressions { get; }
+    }
+}

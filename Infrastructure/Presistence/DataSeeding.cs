@@ -1,7 +1,8 @@
-﻿using Persistence.Data.Contexts;
+﻿using DominLayer.Models;
+using Microsoft.EntityFrameworkCore;
+using Persistence.Data.Contexts;
 using System;
 using System.Collections.Generic;
-using Microsoft.EntityFrameworkCore;
 using System.Linq;
 using System.Text;
 using System.Text.Json;
@@ -59,19 +60,21 @@ namespace Presistence
 
             if (!_dbContext.ProductBrands.Any())
             {
-                var productBrandsData1 = File.ReadAllTextAsync(@"..\Infrastructure\Persistence...");
-                var productBrands1 = JsonSerializer.Deserialize<List<ProductBrand>>(productBrandsData1);
-                if (productBrands1 is not null && productBrands1.Any())
+                var brandsJson = await File.ReadAllTextAsync(@"..\Infrastructure\Presistence\Data\DataSeeding\brands.json");
+                var ProudctBrand = JsonSerializer.Deserialize<List<ProudctBrand>>(brandsJson);
+
+                if (productBrands is not null && productBrands.Count > 0)
                 {
-                    _dbContext.ProductBrands.AddRange(productBrands);
+                    await _dbContext.ProductBrands.AddRangeAsync(productBrands);
                 }
             }
 
             if (!_dbContext.Products.Any())
             {
-                var productsData = File.OpenRead(@"..\Infrastructure\Persistence\Data\Data...");
-                var products = await JsonSerializer.DeserializeAsync<List<Product>>(productsData...);
-                if (products is not null && products.Any())
+                await using var productsStream = File.OpenRead(@"..\Infrastructure\Presistence\Data\DataSeeding\products.json");
+                var products = await JsonSerializer.DeserializeAsync<List<Product>>(productsStream);
+
+                if (products is not null && products.Count > 0)
                 {
                     await _dbContext.Products.AddRangeAsync(products);
                 }

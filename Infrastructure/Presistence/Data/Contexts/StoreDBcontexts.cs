@@ -30,5 +30,6 @@ namespace Persistence.Data.Contexts
             modelBuilder.ApplyConfigurationsFromAssembly(
                 typeof(AssemblyReference).Assembly);
         }
+
     }
 }

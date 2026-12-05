@@ -4,8 +4,8 @@ using Persistence.Data.Contexts;
 using Presistence.Repositories;
 using Service;
 using Service.MappingProfiles;
-using Service.MappingProfiles;
 using ServiceAbstraction;
+using Microsoft.EntityFrameworkCore;
 
 namespace Api_Session_01
 {
@@ -29,7 +29,12 @@ namespace Api_Session_01
                 cfg.AddMaps(typeof(ProductProfile).Assembly);
             });
 
+            builder.Services.AddTransient<PictureUrlResolver>();
 
+            builder.Services.AddDbContext<StoreDbContext>(options =>
+            {
+                options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
+            });
 
             var app = builder.Build();
 
