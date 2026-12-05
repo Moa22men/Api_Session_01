@@ -1,4 +1,7 @@
-﻿using System;
+﻿using DominLayer.Models;
+using Microsoft.EntityFrameworkCore;
+using Persistence.Data.Contexts;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -8,40 +11,79 @@ using System.Threading.Tasks;
 namespace Presistence
 {
 
-    public class DataSeeding(StoreDbContext _dbContext) : IDataSeeding
+    public class DataSeeding
     {
-        public void DataSeed()
+        private readonly StoreDbContext _dbContext;
+
+        public DataSeeding(StoreDbContext dbContext)
         {
-            if (_dbContext.Database.GetPendingMigrations().Any())
+            _dbContext = dbContext;
+        }
+
+        public async Task DataSeedAsync()
+        {
+            try
             {
-                _dbContext.Database.Migrate();
+                if ((await _dbContext.Database.GetPendingMigrationsAsync()).Any())
+                {
+                    await _dbContext.Database.MigrateAsync();
+                }
+
+                if (!_dbContext.ProductBrands.Any())
+                {
+                    // Add ProductBrands data here
+                }
+
+                if (!_dbContext.ProductTypes.Any())
+                {
+                    // Add ProductTypes data here
+                }
+
+                if (!_dbContext.Products.Any())
+                {
+                    // Add Products data here
+                }
+
+                _dbContext.SaveChanges();
             }
+            catch (Exception ex)
+            {
+                // TO DO
+            }
+
+            var productBrandsData = File.ReadAllText(
+                    "Data/Seeding/productBrands.json");
+
+                var productBrands =
+                    JsonSerializer.Deserialize<List<ProudctBrand>>(
+                        productBrandsData);
 
             if (!_dbContext.ProductBrands.Any())
             {
+                var brandsJson = await File.ReadAllTextAsync(@"..\Infrastructure\Presistence\Data\DataSeeding\brands.json");
+                var ProudctBrand = JsonSerializer.Deserialize<List<ProudctBrand>>(brandsJson);
 
-                var productBrandsData = File.ReadAllText("");
-                var productBrands = JsonSerializer.Deserialize<List<productBrands>>(ProductBrandData);
-                if (productBrands is not null && productBrands.Any())
+                if (productBrands is not null && productBrands.Count > 0)
                 {
-                    _dbContext.ProductBrands.AddRange(productBrands);
+                    await _dbContext.ProductBrands.AddRangeAsync(productBrands);
                 }
-                _dbContext.SaveChanges();
-
             }
 
-            if (!_dbContext.ProductType.Any())
+            if (!_dbContext.Products.Any())
             {
+                await using var productsStream = File.OpenRead(@"..\Infrastructure\Presistence\Data\DataSeeding\products.json");
+                var products = await JsonSerializer.DeserializeAsync<List<Product>>(productsStream);
 
-                var productTypeData = File.ReadAllText("");
-                var ProductType = JsonSerializer.Deserialize<List<ProductType>>(ProductTypeData);
-                if (ProductType is not null && ProductType.Any())
+                if (products is not null && products.Count > 0)
                 {
-                    _dbContext.ProductBrands.AddRange(ProductType);
+                    await _dbContext.Products.AddRangeAsync(products);
                 }
-                _dbContext.SaveChanges();
-
             }
         }
+        
+
+
+            
+        
     }
 }
