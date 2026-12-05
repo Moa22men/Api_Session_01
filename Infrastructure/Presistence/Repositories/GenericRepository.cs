@@ -1,7 +1,9 @@
 ﻿using DominLayer.Contracts;
+using DominLayer.Contracts.Specifications;
 using DominLayer.Models;
 using Microsoft.EntityFrameworkCore;
 using Persistence.Data.Contexts;
+using Presistence.Specifications; 
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -45,6 +47,19 @@ namespace Presistence.Repositories
             _dbContext.Set<TEntity>().Remove(entity);
         }
 
+        public async Task<IEnumerable<TEntity>> GetAllAsync(ISpecification<TEntity> specification)
+        {
+            return await SpecificationEvaluator
+                .GetQuery(_dbContext.Set<TEntity>(), specification)
+                .ToListAsync();
+        }
+
+        public async Task<TEntity?> GetByIdAsync(ISpecification<TEntity> specification)
+        {
+            return await SpecificationEvaluator
+                .GetQuery(_dbContext.Set<TEntity>(), specification)
+                .FirstOrDefaultAsync();
+        }
 
     }
 }

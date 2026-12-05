@@ -1,4 +1,5 @@
-﻿using DominLayer.Models;
+﻿using DominLayer.Contracts.Specifications;
+using DominLayer.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -14,6 +15,9 @@ namespace DominLayer.Contracts
         Task AddAsync(TEntity entity);
         void Update(TEntity entity);
         void Remove(TEntity entity);
+
+        Task<IEnumerable<TEntity>> GetAllAsync(ISpecification<TEntity> specification);
+        Task<TEntity?> GetByIdAsync(ISpecification<TEntity> specification);
     }
 
 }
