@@ -18,6 +18,8 @@ namespace DominLayer.Contracts
 
         Task<IEnumerable<TEntity>> GetAllAsync(ISpecification<TEntity> specification);
         Task<TEntity?> GetByIdAsync(ISpecification<TEntity> specification);
+
+        
     }
 
 }
