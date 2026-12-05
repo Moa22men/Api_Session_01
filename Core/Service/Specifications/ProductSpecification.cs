@@ -7,7 +7,7 @@ using System.Linq;
 using System.Linq.Expressions;
 using System.Text;
 using System.Threading.Tasks;
-
+using Shared;
 
 namespace Service.Specifications
 {
@@ -27,13 +27,13 @@ namespace Service.Specifications
             AddInclude(p => p.ProudctType);
         }
 
-        public ProductSpecification(int? brandId, int? typeId, ProductSortOptions? sort)
-            : base(BuildCriteria(brandId, typeId))
+        public ProductSpecification(ProductQueryParameters parameters)
+          : base(BuildCriteria(parameters))
         {
             AddInclude(p => p.ProudctBrand);
             AddInclude(p => p.ProudctType);
 
-            switch (sort)
+            switch (parameters.Sort)
             {
                 case ProductSortOptions.PriceAsc:
                     AddOrderBy(p => p.Price);
@@ -45,6 +45,7 @@ namespace Service.Specifications
                     AddOrderBy(p => p.Name);
                     break;
             }
+            ApplyPaging(parameters.PageIndex, parameters.PageSize);
         }
 
 
@@ -75,12 +76,7 @@ namespace Service.Specifications
             return criteria;
         }
 
-        public enum ProductSortOptions
-        {
-            NameAsc,
-            PriceAsc,
-            PriceDesc
-        }
+        
 
 
     }

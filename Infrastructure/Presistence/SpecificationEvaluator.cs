@@ -30,6 +30,11 @@ namespace Presistence.Specifications
                 (current, includeExpression) => current.Include(includeExpression));
 
             return query;
+
+            if (specification.IsPagingEnabled)
+            {
+                query = query.Skip(specification.Skip).Take(specification.Take);
+            }
         }
     }
 }

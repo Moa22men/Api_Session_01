@@ -4,6 +4,8 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
+using Shared;
+
 namespace ServiceAbstraction.QueryParams
 {
     public class ProductQueryParameters
@@ -13,9 +15,8 @@ namespace ServiceAbstraction.QueryParams
 
         public int? BrandId { get; set; }
         public int? TypeId { get; set; }
-        public string? Sort { get; set; }
+        public ProductSortOptions? Sort { get; set; }
         public string? Search { get; set; }
-
         public int PageIndex { get; set; } = 1;
 
         public int PageSize
