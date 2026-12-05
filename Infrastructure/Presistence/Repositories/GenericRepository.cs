@@ -61,5 +61,11 @@ namespace Presistence.Repositories
                 .FirstOrDefaultAsync();
         }
 
+        public async Task<int> CountAsync(ISpecification<TEntity> specification)
+        {
+            return await SpecificationEvaluator
+                .GetQuery(_dbContext.Set<TEntity>(), specification)
+                .CountAsync();
+        }
     }
 }

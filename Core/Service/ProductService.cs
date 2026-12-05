@@ -1,13 +1,16 @@
-﻿using System;
+﻿using AutoMapper;
+using DominLayer.Contracts;
+using DominLayer.Models;
+using Service.Specifications;
+using ServiceAbstraction;
+using ServiceAbstraction.Common;
+using ServiceAbstraction.QueryParams;
+using Shared.DataTransferObjects;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using AutoMapper;
-using DominLayer.Contracts;
-using DominLayer.Models;
-using ServiceAbstraction;
-using Shared.DataTransferObjects;
 
 namespace Service
 {
@@ -34,6 +37,23 @@ namespace Service
             if (product is null) return null;
 
             return _mapper.Map<Product, ProductDto>(product);
+        }
+
+        public async Task<PaginatedResult<ProductDto>> GetAllProductsAsync(ProductQueryParameters parameters)
+        {
+            var spec = new ProductSpecification(parameters);
+            var countSpec = new ProductCountSpecification(parameters);
+
+            var products = await _unitOfWork.GetRepository<Product, int>().GetAllAsync(spec);
+            var totalCount = await _unitOfWork.GetRepository<Product, int>().CountAsync(countSpec);
+
+            var data = _mapper.Map<IEnumerable<Product>, IEnumerable<ProductDto>>(products);
+
+            return new PaginatedResult<ProductDto>(
+                parameters.PageIndex,
+                parameters.PageSize,
+                totalCount,
+                data);
         }
     }
 }
