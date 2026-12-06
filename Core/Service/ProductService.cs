@@ -11,6 +11,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using DominLayer.Exceptions;
 
 namespace Service
 {
@@ -33,8 +34,11 @@ namespace Service
 
         public async Task<ProductDto?> GetProductByIdAsync(int id)
         {
-            var product = await _unitOfWork.GetRepository<Product, int>().GetByIdAsync(id);
-            if (product is null) return null;
+            var spec = new ProductSpecification(id);
+            var product = await _unitOfWork.GetRepository<Product, int>().GetByIdAsync(spec);
+
+            if (product is null)
+                throw new ProductNotFoundException(id);
 
             return _mapper.Map<Product, ProductDto>(product);
         }
