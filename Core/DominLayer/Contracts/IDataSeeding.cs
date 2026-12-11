@@ -9,5 +9,6 @@ namespace DominLayer.Contracts
     public interface IDataSeeding
     {
         Task DataSeedAsync();
+        Task IdentityDataSeedAsync();
     }
 }

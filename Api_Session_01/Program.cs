@@ -1,17 +1,19 @@
 ﻿using DominLayer.Contracts;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Persistence;
 using Persistence.Data.Contexts;
+using Presistence;
 using Presistence.Repositories;
 using Service;
 using Service.MappingProfiles;
 using ServiceAbstraction;
-using Microsoft.EntityFrameworkCore;
 
 namespace Api_Session_01
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
 
@@ -36,7 +38,18 @@ namespace Api_Session_01
                 options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
             });
 
+            builder.Services.AddInfrastructureServices(builder.Configuration);
+            builder.Services.AddScoped<IDataSeeding, DataSeeding>();
+
+            
+
             var app = builder.Build();
+
+            using (var scope = app.Services.CreateScope())
+            {
+                var dataSeeding = scope.ServiceProvider.GetRequiredService<IDataSeeding>();
+                await dataSeeding.IdentityDataSeedAsync();
+            }
 
             app.UseStaticFiles();
             app.UseHttpsRedirection();
@@ -45,5 +58,7 @@ namespace Api_Session_01
 
             app.Run();
         }
+
+        
     }
 }
