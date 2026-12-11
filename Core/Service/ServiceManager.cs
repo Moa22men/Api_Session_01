@@ -25,5 +25,7 @@ namespace Service
 
         public IProductService ProductService => _lazyProductService.Value;
         public IBasketService BasketService => _lazyBasketService.Value;
+
+
     }
 }

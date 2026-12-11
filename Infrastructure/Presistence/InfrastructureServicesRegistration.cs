@@ -2,9 +2,12 @@
 using DominLayer.Contracts;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Persistence.Identity;
 using Persistence.Repositories;
 using ServiceAbstraction;
 using StackExchange.Redis;
+using Microsoft.EntityFrameworkCore;
+
 
 namespace Persistence
 {
@@ -21,6 +24,12 @@ namespace Persistence
             });
 
             services.AddScoped<IBasketRepository, BasketRepository>();
+
+            services.AddDbContext<StoreIdentityDbContext>(options =>
+            {
+                options.UseSqlServer(configuration.GetConnectionString("IdentityConnection"));
+            });
+
             return services;
         }
     }
