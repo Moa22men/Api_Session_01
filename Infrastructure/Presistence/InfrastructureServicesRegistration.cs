@@ -1,12 +1,14 @@
 ﻿using DominLayer;
 using DominLayer.Contracts;
+using DominLayer.Models.IdentityModule;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Persistence.Identity;
 using Persistence.Repositories;
 using ServiceAbstraction;
 using StackExchange.Redis;
-using Microsoft.EntityFrameworkCore;
 
 
 namespace Persistence
@@ -29,6 +31,10 @@ namespace Persistence
             {
                 options.UseSqlServer(configuration.GetConnectionString("IdentityConnection"));
             });
+
+            services.AddIdentityCore<ApplicationUser>()
+                .AddRoles<IdentityRole>()
+                .AddEntityFrameworkStores<StoreIdentityDbContext>();
 
             return services;
         }

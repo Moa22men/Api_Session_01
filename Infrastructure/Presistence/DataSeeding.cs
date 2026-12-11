@@ -1,6 +1,10 @@
-﻿using DominLayer.Models;
+﻿using DominLayer.Contracts;
+using DominLayer.Models;
+using DominLayer.Models.IdentityModule;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Persistence.Data.Contexts;
+using Persistence.Identity;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -11,14 +15,13 @@ using System.Threading.Tasks;
 namespace Presistence
 {
 
-    public class DataSeeding
+    public class DataSeeding(
+        StoreDbContext _dbContext,
+        StoreIdentityDbContext _identityDbContext,
+        UserManager<ApplicationUser> _userManager,
+        RoleManager<IdentityRole> _roleManager) : IDataSeeding
     {
         private readonly StoreDbContext _dbContext;
-
-        public DataSeeding(StoreDbContext dbContext)
-        {
-            _dbContext = dbContext;
-        }
 
         public async Task DataSeedAsync()
         {
@@ -54,9 +57,9 @@ namespace Presistence
             var productBrandsData = File.ReadAllText(
                     "Data/Seeding/productBrands.json");
 
-                var productBrands =
-                    JsonSerializer.Deserialize<List<ProudctBrand>>(
-                        productBrandsData);
+            var productBrands =
+                JsonSerializer.Deserialize<List<ProudctBrand>>(
+                    productBrandsData);
 
             if (!_dbContext.ProductBrands.Any())
             {
@@ -80,10 +83,53 @@ namespace Presistence
                 }
             }
         }
-        
+
+        public async Task IdentityDataSeedAsync()
+        {
+            try
+            {
+                if (!_roleManager.Roles.Any())
+                {
+                    await _roleManager.CreateAsync(new IdentityRole("Admin"));
+                    await _roleManager.CreateAsync(new IdentityRole("SuperAdmin"));
+                }
+
+                if (!_userManager.Users.Any())
+                {
+                    var user01 = new ApplicationUser
+                    {
+                        Email = "Mohamed@gmail.com",
+                        DisplayName = "Mohamed Ahmed",
+                        PhoneNumber = "01234567890",
+                        UserName = "MohamedAhmed"
+                    };
+
+                    var user02 = new ApplicationUser
+                    {
+                        Email = "Salma@gmail.com",
+                        DisplayName = "Salma Mohamed",
+                        PhoneNumber = "01234567891",
+                        UserName = "SalmaMohamed"
+                    };
+
+                    await _userManager.CreateAsync(user01, "P@ssw0rd");
+                    await _userManager.CreateAsync(user02, "P@ssw0rd");
+
+                    await _userManager.AddToRoleAsync(user01, "Admin");
+                    await _userManager.AddToRoleAsync(user02, "SuperAdmin");
+                }
+
+                await _identityDbContext.SaveChangesAsync();
+            }
+            catch (Exception)
+            {
+                // Log exception if needed
+            }
 
 
-            
-        
+
+
+
+        }
     }
 }
