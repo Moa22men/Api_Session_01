@@ -54,8 +54,24 @@ namespace Service
             var subtotal = orderItems.Sum(i => i.Price * i.Quantity);
             var shipToAddress = _mapper.Map<OrderAddress>(requestDto.ShipToAddress);
 
-            var order = new Order(buyerEmail, shipToAddress, deliveryMethod, orderItems, subtotal);
-            await _unitOfWork.GetRepository<Order, Guid>().AddAsync(order);
+            var orderRepo = _unitOfWork.GetRepository<Order, Guid>();
+
+            if (!string.IsNullOrEmpty(basket.PaymentIntentId))
+            {
+                var spec = new OrderByPaymentIntentIdSpecification(basket.PaymentIntentId);
+                var existingOrder = await orderRepo.GetByIdAsync(spec);
+                if (existingOrder is not null)
+                {
+                    orderRepo.Remove(existingOrder); 
+                }
+            }
+
+            var order = new Order(buyerEmail, shipToAddress, deliveryMethod, orderItems, subtotal)
+            {
+                PaymentIntentId = basket.PaymentIntentId ?? string.Empty
+            };
+
+            await orderRepo.AddAsync(order);
             await _unitOfWork.SaveChangesAsync();
 
             return _mapper.Map<OrderDto>(order);
