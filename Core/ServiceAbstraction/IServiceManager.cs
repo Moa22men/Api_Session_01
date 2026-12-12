@@ -6,11 +6,15 @@ using System.Threading.Tasks;
 
 namespace ServiceAbstraction
 {
-    public interface IServiceManager
+    namespace ServiceAbstraction
     {
-        IProductService ProductService { get; }
-        IBasketService BasketService { get; }
-        IAuthenticationService AuthenticationService { get; }
-        IOrderService OrderService { get; }
+        public interface IServiceManager
+        {
+            IProductService ProductService { get; }
+            IBasketService BasketService { get; }
+            IAuthenticationService AuthenticationService { get; }
+            IOrderService OrderService { get; }
+            IPaymentService PaymentService { get; }
+        }
     }
 }
