@@ -4,14 +4,13 @@ using DominLayer.Models.IdentityModule;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
 using ServiceAbstraction;
+using ServiceAbstraction.ServiceAbstraction;
 using Shared.Common;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-
-
 
 namespace Service
 {
@@ -33,7 +32,5 @@ namespace Service
         public IAuthenticationService AuthenticationService => _authService.Value;
         public IOrderService OrderService => _orderService.Value;
         public IPaymentService PaymentService => _paymentService.Value;
-
-
     }
 }
