@@ -99,6 +99,8 @@ namespace Api_Session_01
     });
             });
 
+
+
             var app = builder.Build();
 
             using (var scope = app.Services.CreateScope())
