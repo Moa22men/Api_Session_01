@@ -13,6 +13,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
+
 namespace Service
 {
     public class PaymentService(
@@ -57,11 +58,7 @@ namespace Service
                 var createOptions = new PaymentIntentCreateOptions
                 {
                     Amount = totalAmountCents,
-                    Currency = "usd",
-                    AutomaticPaymentMethods = new PaymentIntentAutomaticPaymentMethodsOptions
-                    {
-                        Enabled = true
-                    }
+                    Currency = "usd"
                 };
 
                 var intent = await paymentIntentService.CreateAsync(createOptions);
