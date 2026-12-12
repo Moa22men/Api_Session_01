@@ -1,4 +1,7 @@
-﻿using System;
+﻿using DominLayer.Models;
+using DominLayer.Models.OrderModule;
+using Microsoft.EntityFrameworkCore;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http.Headers;
@@ -6,8 +9,6 @@ using System.Reflection.Emit;
 using System.Reflection.Metadata;
 using System.Text;
 using System.Threading.Tasks;
-using Microsoft.EntityFrameworkCore;
-using DominLayer.Models;
 
 
 namespace Persistence.Data.Contexts
@@ -30,6 +31,10 @@ namespace Persistence.Data.Contexts
             modelBuilder.ApplyConfigurationsFromAssembly(
                 typeof(AssemblyReference).Assembly);
         }
+
+        public DbSet<Order> Orders { get; set; }
+        public DbSet<OrderItem> OrderItems { get; set; }
+        public DbSet<DeliveryMethod> DeliveryMethods { get; set; }
 
     }
 }
